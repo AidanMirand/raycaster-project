@@ -1,0 +1,14 @@
+#screen
+WIDTH = 1200
+HEIGHT = 700
+HALF_WIDTH = WIDTH // 2
+FPS = 60
+
+#colors
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+GRAY = (100, 100, 100)
+RED = (255, 0, 0)
+
+# Grid
+TILE_SIZE = 50
