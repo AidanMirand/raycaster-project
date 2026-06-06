@@ -3,6 +3,7 @@ from engine.player import Player
 from engine.physics import Physics
 from engine.combat import Combat
 from engine.projectile import Projectile
+from engine.ai import AI
 import math
 
 
@@ -11,10 +12,15 @@ class Game:
 
         self.world = World()
         self.player = Player()
-
+        self.game_over = False
         self.shoot_cooldown = 0.0
+        self.state = "menu"
+        self.level = 1
 
     def update(self, commands, dt):
+
+        if self.state != "playing":
+            return
 
         Physics.move_player(
             self.player,
@@ -33,7 +39,33 @@ class Game:
             self.spawn_projectile()
             self.shoot_cooldown = 0.3
 
+        for enemy in self.world.entities:
+            AI.update_enemy(
+                enemy,
+                self.player,
+                self.world,
+                dt
+            )
+
         Physics.update_projectiles(self.world, dt)
+
+        self.world.entities = [
+            e for e in self.world.entities
+            if e.alive
+        ]
+
+        self.world.projectiles = [
+            p for p in self.world.projectiles
+            if p.alive
+        ]
+
+        alive_enemies = [
+            e for e in self.world.entities
+            if e.alive
+        ]
+
+        if len(alive_enemies) == 0:
+            self.next_level()
 
         #testing enemy collision
         for e in self.world.entities:
@@ -47,8 +79,8 @@ class Game:
 
                 Combat.damage(self.player, 1)
 
-                #knock enemy out temporarily
-                Combat.damage(e, 1)
+        if self.player.hp <= 0:
+            self.state = "game_over"
 
     def spawn_projectile(self):
 
@@ -64,3 +96,9 @@ class Game:
         )
 
         self.world.projectiles.append(p)
+
+    def next_level(self):
+
+        self.level += 1
+
+        print(f"Starting level {self.level}")

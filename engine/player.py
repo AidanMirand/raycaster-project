@@ -1,4 +1,4 @@
-import math
+
 from engine.entity import Entity
 
 class Player(Entity):
