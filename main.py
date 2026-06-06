@@ -4,6 +4,8 @@ from engine.game import Game
 from input.input import get_input
 from input.mouse import MouseLook
 from renderer.raycaster import Raycaster
+from ui.hud import HUD
+from ui.menu import Menu
 
 WIDTH = 1200
 HEIGHT = 720
@@ -18,6 +20,8 @@ clock = pygame.time.Clock()
 
 game = Game()
 renderer = Raycaster(WIDTH, HEIGHT)
+menu = Menu()
+hud = HUD()
 mouse = MouseLook()
 
 running = True
@@ -33,6 +37,12 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_RETURN:
+                if game.state in ["menu", "game_over"]:
+                    game.__init__()  # reset game cleanly
+                    game.state = "playing"
+
         if event.type == pygame.MOUSEBUTTONDOWN:
 
             if event.button == 1: #this is left click
@@ -41,12 +51,20 @@ while running:
     #mouse controlas
     commands.turn = mouse.get_delta()
 
-    #updates game
-    game.update(commands, dt)
-
     screen.fill((0, 0, 0))
+    
+    #updates game
+    if game.state == "playing":
 
-    renderer.render(screen, game.world, game.player)
+        game.update(commands, dt)
+
+        renderer.render(screen, game.world, game.player)
+
+        hud.render(screen, game)
+    else:
+
+        menu.render(screen, game)
+
 
     pygame.display.flip()
 
