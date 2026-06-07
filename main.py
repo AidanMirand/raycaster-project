@@ -48,11 +48,11 @@ while running:
             if event.button == 1: #this is left click
                 commands.shoot = True
 
-    #mouse controlas
+    #mouse controls
     commands.turn = mouse.get_delta()
 
     screen.fill((0, 0, 0))
-    
+
     #updates game
     if game.state == "playing":
 
