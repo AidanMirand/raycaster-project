@@ -1,3 +1,4 @@
+from engine import entity
 from engine.world import World
 from engine.player import Player
 from engine.physics import Physics
@@ -16,6 +17,7 @@ class Game:
         self.shoot_cooldown = 0.0
         self.state = "menu"
         self.level = 1
+        self.world.game = self
 
     def update(self, commands, dt):
 
@@ -68,16 +70,16 @@ class Game:
             self.next_level()
 
         #testing enemy collision
-        for e in self.world.entities:
-
-            if not e.alive:
-                continue
-
-            dist = ((e.x - self.player.x)**2 + (e.y - self.player.y)**2) ** 0.5
-
-            if dist < (e.radius + self.player.radius):
-
-                Combat.damage(self.player, 1)
+     #   for e in self.world.entities:
+#
+ #           if not e.alive:
+ #               continue
+#
+ #           dist = ((e.x - self.player.x)**2 + (e.y - self.player.y)**2) ** 0.5
+#
+ #           if dist < (e.radius + self.player.radius):
+#
+ #               Combat.damage(self.player, 1)
 
         if self.player.hp <= 0:
             self.state = "game_over"

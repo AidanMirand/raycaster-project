@@ -1,5 +1,7 @@
 import math
 from engine.combat import Combat
+from engine.player import Player
+from engine.enemy import Enemy
 
 class Physics:
 
@@ -60,15 +62,36 @@ class Physics:
                 p.alive = False
                 continue
 
-            # enemy hit
-            for e in world.entities:
+            if isinstance(p.owner, Player):
+                for e in world.entities:
 
-                if not e.alive:
-                    continue
+                    if not e.alive:
+                        continue
 
-                dist = ((e.x - p.x)**2 + (e.y - p.y)**2) ** 0.5
+                    if p.owner == e:
+                        continue
 
-                if dist < (e.radius + p.radius):
-                    Combat.damage(e, p.damage)
+                    dist = ((e.x - p.x)**2 + (e.y - p.y)**2) ** 0.5
+
+                    if dist < (e.radius + p.radius):
+                        Combat.damage(e, p.damage)
+                        p.alive = False
+                        break
+
+            elif isinstance(p.owner, Enemy):
+
+                dist = (
+                (world.game.player.x - p.x)**2 +
+                (world.game.player.y - p.y)**2
+                ) ** 0.5
+
+                if dist < (
+                    world.game.player.radius + p.radius
+                ):
+
+                    Combat.damage(
+                        world.game.player,
+                        p.damage
+                    )
+
                     p.alive = False
-                    break
